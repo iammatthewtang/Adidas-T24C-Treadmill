@@ -7,7 +7,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#111111">
-<title>Adidas T-24C (v9)</title>
+<title>Adidas T-24C (v10)</title>
 <style>
 *{box-sizing:border-box}
 body{font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;background:#fff;color:#111;max-width:560px;margin:0 auto;padding:22px}
@@ -16,7 +16,7 @@ h1 .ver,.sub{color:#777;font-size:13px;font-weight:400;letter-spacing:0}
 .sub{margin:2px 0 16px}
 .btns{display:flex;gap:10px}
 button{font-family:inherit;cursor:pointer}
-#btnConnect,#btnStart,#btnStop{flex:1;width:auto;display:flex;align-items:center;justify-content:center;gap:6px}
+#btnConnect,#btnStart,#btnStop{flex:1;min-width:0;width:auto;display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;padding-left:4px!important;padding-right:4px!important;font-size:clamp(12px,3.5vw,16px)!important}
 #btnConnect{font-size:16px;padding:15px 0;border-radius:12px;background:#1565c0;color:#fff;border:0;font-weight:600}
 #btnConnect.on{background:#777}
 #btnStart{font-size:16px;padding:15px 0;border-radius:12px;background:#111;color:#fff;border:0;font-weight:600}
@@ -34,7 +34,7 @@ tr.now td{background:#111;color:#fff;font-weight:600}
 </style>
 </head>
 <body>
-<h1>Adidas T-24C <span class="ver">(v9)</span></h1>
+<h1>Adidas T-24C <span class="ver">(v10)</span></h1>
 <div class="sub">Incline Walk · 30 mins · Incline 12</div>
 <div class="btns"><button id="btnConnect"><svg width="14" height="18" viewBox="0 0 14 22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6l12 10-6 5V1l6 5L1 16"/></svg>CONNECT</button><button id="btnStart" disabled>START</button><button id="btnStop">STOP</button></div>
 <div class="status" id="status">● Not connected · auto-stop at 5.1 km/h</div>
@@ -92,7 +92,7 @@ function onData(dv){
  }catch(e){}
 }
 
-async function connect(known){
+async function connect(known,quiet){
  if(!navigator.bluetooth){log('No Web Bluetooth here. Use Chrome on Mac or the Bluefy app on iPhone.');return false}
  try{
   const dev=known||await navigator.bluetooth.requestDevice({filters:[{services:[FTMS]}]});
@@ -107,7 +107,7 @@ async function connect(known){
   $('status').textContent='● Connected to treadmill · auto-stop at 5.1 km/h';
   $('btnConnect').classList.add('on'); $('btnConnect').lastChild.textContent='CONNECTED'; $('btnStart').disabled=false;
   return ok;
- }catch(e){log('Error: '+e.message);return false}
+ }catch(e){ if(!quiet) log('Error: '+((e&&e.message)||e||'connect failed')); return false}
 }
 
 async function setSpeed(kmh){
@@ -154,14 +154,14 @@ async function autoConnect(){
   const devs=await navigator.bluetooth.getDevices();
   if(!devs.length){log('No remembered treadmill yet; tap CONNECT once.');return}
   const dev=devs[0]; $('status').textContent='● Looking for '+(dev.name||'treadmill')+'…';
-  if(await connect(dev).catch(()=>false)) return;
+  if(await connect(dev,true).catch(()=>false)) return;
   if(dev.watchAdvertisements){
    const ac=new AbortController();
-   dev.addEventListener('advertisementreceived',async()=>{ac.abort(); if(!cp) await connect(dev);},{once:true});
+   dev.addEventListener('advertisementreceived',async()=>{ac.abort(); if(!cp) await connect(dev,true);},{once:true});
    await dev.watchAdvertisements({signal:ac.signal});
    setTimeout(()=>{ if(!cp){ac.abort(); $('status').textContent='● Not connected · tap CONNECT';} },15000);
   }
- }catch(e){log('Auto-pair failed: '+e.message+' (tap CONNECT)')}
+ }catch(e){ if(!cp) $('status').textContent='● Not connected · tap CONNECT'; }
 }
 autoConnect();
 
