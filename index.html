@@ -7,7 +7,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#111111">
-<title>Adidas T-24C (v8)</title>
+<title>Adidas T-24C (v9)</title>
 <style>
 *{box-sizing:border-box}
 body{font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;background:#fff;color:#111;max-width:560px;margin:0 auto;padding:22px}
@@ -34,7 +34,7 @@ tr.now td{background:#111;color:#fff;font-weight:600}
 </style>
 </head>
 <body>
-<h1>Adidas T-24C <span class="ver">(v8)</span></h1>
+<h1>Adidas T-24C <span class="ver">(v9)</span></h1>
 <div class="sub">Incline Walk · 30 mins · Incline 12</div>
 <div class="btns"><button id="btnConnect"><svg width="14" height="18" viewBox="0 0 14 22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6l12 10-6 5V1l6 5L1 16"/></svg>CONNECT</button><button id="btnStart" disabled>START</button><button id="btnStop">STOP</button></div>
 <div class="status" id="status">● Not connected · auto-stop at 5.1 km/h</div>
@@ -58,7 +58,7 @@ const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 const u16=v=>[v&255,(v>>8)&255];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
-const COUNTDOWN=7;
+const COUNTDOWN=5;
 let cp, cpWaiter=null, timer=null, startT, idx=-1, lastRaw=0, aborted=false, lastTrip=0;
 let old=JSON.parse(localStorage.getItem('t24c_cal')||'null');
 let dataUnit = old&&old.data ? (Math.abs(old.data-0.1)<Math.abs(old.data-0.01)?0.1:0.01) : null; // km/h per data unit
