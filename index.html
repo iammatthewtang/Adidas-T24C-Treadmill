@@ -7,7 +7,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#111111">
-<title>Adidas T-24C (v10)</title>
+<title>Adidas T-24C (v11)</title>
 <style>
 *{box-sizing:border-box}
 body{font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;background:#fff;color:#111;max-width:560px;margin:0 auto;padding:22px}
@@ -34,7 +34,7 @@ tr.now td{background:#111;color:#fff;font-weight:600}
 </style>
 </head>
 <body>
-<h1>Adidas T-24C <span class="ver">(v10)</span></h1>
+<h1>Adidas T-24C <span class="ver">(v11)</span></h1>
 <div class="sub">Incline Walk · 30 mins · Incline 12</div>
 <div class="grid">
  <div class="card"><div class="lbl">Elapsed</div><div class="val" id="elapsed">0:00</div></div>
@@ -59,6 +59,7 @@ const u16=v=>[v&255,(v>>8)&255];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
 const COUNTDOWN=5;
+let inclRaw=null, inclSeen=0;
 let cp, cpWaiter=null, timer=null, startT, idx=-1, lastRaw=0, aborted=false, lastTrip=0;
 let old=JSON.parse(localStorage.getItem('t24c_cal')||'null');
 let dataUnit = old&&old.data ? (Math.abs(old.data-0.1)<Math.abs(old.data-0.01)?0.1:0.01) : null; // km/h per data unit
@@ -84,6 +85,7 @@ function onData(dv){
  try{const f=dv.getUint16(0,true);
   if(f&1) return;
   lastRaw=dv.getUint16(2,true); $('rRaw').textContent=lastRaw;
+  { let o=4; if(f&2)o+=2; if(f&4)o+=3; if(f&8){ inclRaw=dv.getInt16(o,true); inclSeen=Date.now(); } }
   if(!dataUnit && timer && idx>=0 && lastRaw>0 && Date.now()-startT>8000){ // learn data unit from first section
     const r=SPEEDS[idx]/lastRaw; dataUnit=Math.abs(r-0.1)<Math.abs(r-0.01)?0.1:0.01; log('Data unit = '+dataUnit);
   }
@@ -121,6 +123,19 @@ $('btnStart').onclick=async()=>{
  $('btnStart').disabled=true;
  if(!cp){ log('Tap CONNECT first'); $('btnStart').disabled=true; return; }
  aborted=false; idx=-1; beep(660);
+ // Raise incline first, with the belt still stopped. If the treadmill won't move it while stopped, carry on (it rises after the belt starts, as before).
+ await cpWrite([0x00],'Request control');
+ await cpWrite([0x03,...u16(INCLINE_RAW)],'Incline max (pre-start)');
+ { const t0=Date.now(); let last=inclRaw, lastChange=Date.now(), moved=false;
+   while(Date.now()-t0<45000){
+    if(aborted)return;
+    $('btnStart').textContent='INCLINE '+(inclRaw??'…'); $('next').textContent='incl';
+    await sleep(500);
+    if(inclRaw!==last){ if(last!==null) moved=true; last=inclRaw; lastChange=Date.now(); }
+    if(inclRaw===null && Date.now()-t0>3000) break;          // no incline data: don't wait
+    if(!moved && Date.now()-t0>4000){ log('Incline not moving while belt stopped – it will rise after start'); break; }
+    if(moved && Date.now()-lastChange>2500){ log('Incline reached '+inclRaw); break; }
+   } }
  for(let c=COUNTDOWN;c>0;c--){ if(aborted)return; $('next').textContent=c+'s'; $('btnStart').textContent='STARTING IN '+c; if(c<=3)beep(c===1?1320:880); await sleep(1000); }
  $('btnStart').textContent='RUNNING'; if(aborted)return;
  // Same order that worked in v1: start belt -> wait for console countdown -> incline -> speed
