@@ -7,7 +7,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#111111">
-<title>Adidas T-24C (v15.1)</title>
+<title>Adidas T-24C (v15.2)</title>
 <style>
 *{box-sizing:border-box}
 body{font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;background:#fff;color:#111;max-width:560px;margin:0 auto;padding:12px 22px 22px}
@@ -17,8 +17,8 @@ h1 .ver,.sub{color:#777;font-size:13px;font-weight:400;letter-spacing:0}
 .btns{display:flex;gap:10px}
 button{font-family:inherit;cursor:pointer}
 #btnConnect,#btnStart,#btnStop{flex:1;min-width:0;width:auto;display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;padding-left:4px!important;padding-right:4px!important;font-size:clamp(12px,3.5vw,16px)!important}
-#btnConnect{font-size:16px;padding:15px 0;border-radius:12px;background:#1565c0;color:#fff;border:0;font-weight:600}
-#btnConnect.on{background:#777}
+#btnConnect{flex:0 0 80px!important;font-size:16px;padding:15px 0;border-radius:12px;background:#9e9e9e;color:#fff;border:0;font-weight:600}
+#btnConnect.on{background:#1565c0}
 #btnStart{font-size:16px;padding:15px 0;border-radius:12px;background:#111;color:#fff;border:0;font-weight:600}
 #btnStart:disabled{background:#999}
 #btnStop{font-size:16px;padding:15px 0;border-radius:12px;background:#c62828;color:#fff;border:0;font-weight:600}
@@ -34,7 +34,7 @@ tr.now td{background:#111;color:#fff;font-weight:600}
 </style>
 </head>
 <body>
-<h1>Adidas T-24C <span class="ver">(v15.1)</span></h1>
+<h1>Adidas T-24C <span class="ver">(v15.2)</span></h1>
 <div class="sub">Incline Walk · 30 mins · Incline 12</div>
 <div class="grid">
  <div class="card"><div class="lbl">Elapsed</div><div class="val" id="elapsed">0:00</div></div>
@@ -42,7 +42,7 @@ tr.now td{background:#111;color:#fff;font-weight:600}
  <div class="card"><div class="lbl">Next</div><div class="val" id="next">–</div></div>
 </div>
 <table id="plan"><tr><th>#</th><th>Min</th><th>km/h</th></tr></table>
-<div class="btns" style="margin-top:12px"><button id="btnConnect"><svg width="14" height="18" viewBox="0 0 14 22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6l12 10-6 5V1l6 5L1 16"/></svg>CONNECT</button><button id="btnStart" disabled>START</button><button id="btnStop">STOP</button></div>
+<div class="btns" style="margin-top:12px"><button id="btnConnect" aria-label="Bluetooth" title="Bluetooth"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/></svg></button><button id="btnStart" disabled>START</button><button id="btnStop">STOP</button></div>
 <div class="status" id="status">● Not connected · auto-stop at 5.5 km/h</div>
 <div id="log"></div>
 <span id="tSpeed" hidden></span><span id="rRaw" hidden></span>
@@ -104,10 +104,10 @@ async function connect(known,quiet){
   cp=await srv.getCharacteristic(C_CP); await cp.startNotifications();
   cp.addEventListener('characteristicvaluechanged',e=>{const v=new Uint8Array(e.target.value.buffer);if(cpWaiter){cpWaiter(v);cpWaiter=null}});
   log('Connected to '+(dev.name||'treadmill'));
-  dev.addEventListener('gattserverdisconnected',()=>{cp=null;$('status').textContent='● Disconnected · tap CONNECT';$('btnConnect').classList.remove('on');$('btnConnect').lastChild.textContent='CONNECT';$('btnStart').disabled=true});
+  dev.addEventListener('gattserverdisconnected',()=>{cp=null;$('status').textContent='● Disconnected · tap the Bluetooth button';$('btnConnect').classList.remove('on');$('btnStart').disabled=true});
   const ok=await cpWrite([0x00],'Request control');
   $('status').textContent='● Connected to treadmill · auto-stop at 5.5 km/h';
-  $('btnConnect').classList.add('on'); $('btnConnect').lastChild.textContent='CONNECTED'; $('btnStart').disabled=false;
+  $('btnConnect').classList.add('on');  $('btnStart').disabled=false;
   return ok;
  }catch(e){ if(!quiet) log('Error: '+((e&&e.message)||e||'connect failed')); return false}
 }
@@ -121,7 +121,7 @@ async function goSection(i){idx=i;drawPlan();$('tSpeed').textContent=SPEEDS[i].t
 
 $('btnStart').onclick=async()=>{
  $('btnStart').disabled=true;
- if(!cp){ log('Tap CONNECT first'); $('btnStart').disabled=true; return; }
+ if(!cp){ log('Tap the Bluetooth button first'); $('btnStart').disabled=true; return; }
  aborted=false; idx=-1; beep(660);
  for(let c=COUNTDOWN;c>0;c--){ if(aborted)return; $('next').textContent=c+'s'; $('btnStart').textContent='STARTING IN '+c; if(c<=3)beep(c===1?1320:880); await sleep(1000); }
  $('btnStart').textContent='RUNNING'; if(aborted)return;
@@ -151,19 +151,19 @@ $('btnStart').onclick=async()=>{
 $('btnConnect').onclick=()=>{ if(!cp) connect(); };
 // Auto-pair on open: works only if Chrome remembers the treadmill (needs the Web Bluetooth permissions flag)
 async function autoConnect(){
- if(!navigator.bluetooth||!navigator.bluetooth.getDevices){log('Auto-pair not available in this browser; tap CONNECT.');return}
+ if(!navigator.bluetooth||!navigator.bluetooth.getDevices){log('Auto-pair not available in this browser; tap the Bluetooth button.');return}
  try{
   const devs=await navigator.bluetooth.getDevices();
-  if(!devs.length){log('No remembered treadmill yet; tap CONNECT once.');return}
+  if(!devs.length){log('No remembered treadmill yet; tap the Bluetooth button once.');return}
   const dev=devs[0]; $('status').textContent='● Looking for '+(dev.name||'treadmill')+'…';
   if(await connect(dev,true).catch(()=>false)) return;
   if(dev.watchAdvertisements){
    const ac=new AbortController();
    dev.addEventListener('advertisementreceived',async()=>{ac.abort(); if(!cp) await connect(dev,true);},{once:true});
    await dev.watchAdvertisements({signal:ac.signal});
-   setTimeout(()=>{ if(!cp){ac.abort(); $('status').textContent='● Not connected · tap CONNECT';} },15000);
+   setTimeout(()=>{ if(!cp){ac.abort(); $('status').textContent='● Not connected · tap the Bluetooth button';} },15000);
   }
- }catch(e){ if(!cp) $('status').textContent='● Not connected · tap CONNECT'; }
+ }catch(e){ if(!cp) $('status').textContent='● Not connected · tap the Bluetooth button'; }
 }
 autoConnect();
 
