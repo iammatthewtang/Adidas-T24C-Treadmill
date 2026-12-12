@@ -71,7 +71,15 @@ function drawPlan(){const t=$('plan');t.querySelectorAll('tr.p').forEach(r=>r.re
 drawPlan();
 function beep(f=880,ms=150){try{const a=beep.ctx||(beep.ctx=new (window.AudioContext||window.webkitAudioContext)());const o=a.createOscillator(),g=a.createGain();o.frequency.value=f;o.connect(g);g.connect(a.destination);g.gain.value=.2;o.start();o.stop(a.currentTime+ms/1000)}catch(e){}}
 
+let cmdTimes=[], lastIncl=0;
 async function cpWrite(bytes,label){
+ const now=Date.now(), op=bytes[0];
+ if(op!==0x08 && op!==0x01){ // never throttle STOP/RESET
+   if(op===0x03 && now-lastIncl<20000){ log('Skipped repeat incline command'); return true; }
+   cmdTimes=cmdTimes.filter(t=>now-t<60000);
+   if(cmdTimes.length>=12){ log('Too many commands in 1 min – holding off'); return false; }
+   cmdTimes.push(now); if(op===0x03) lastIncl=now;
+ }
  const p=new Promise(res=>{cpWaiter=res;setTimeout(()=>res(null),3000)});
  await cp.writeValueWithResponse(new Uint8Array(bytes));
  const r=await p; const ok=r&&r[2]===1; log(label+': '+(r?(ok?'OK':'refused '+r[2]):'no reply')); return ok;
