@@ -7,7 +7,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#111111">
-<title>Adidas T-24C (v15.4)</title>
+<title>Adidas T-24C (v15.5)</title>
 <style>
 *{box-sizing:border-box}
 body{font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;background:#fff;color:#111;max-width:560px;margin:0 auto;padding:12px 22px 22px}
@@ -36,7 +36,7 @@ tr.now td{background:#111;color:#fff;font-weight:600}
 </style>
 </head>
 <body>
-<h1><svg class="logo" viewBox="40 44 362 212" aria-hidden="true"><path fill="#111" d="M46 230L113 192L150 253L60 253Z M127 158L195 120L276 253L185 253Z M206 88L274 48L398 253L306 253Z"/></svg>Adidas T-24C <span class="ver">(v15.4)</span></h1>
+<h1><svg class="logo" viewBox="40 44 362 212" aria-hidden="true"><path fill="#111" d="M46 230L113 192L150 253L60 253Z M127 158L195 120L276 253L185 253Z M206 88L274 48L398 253L306 253Z"/></svg>Adidas T-24C <span class="ver">(v15.5)</span></h1>
 <div class="sub">Incline Walk · 30 mins · Incline 12</div>
 <div class="grid">
  <div class="card"><div class="lbl">Elapsed</div><div class="val" id="elapsed">0:00</div></div>
@@ -76,6 +76,7 @@ async function cpWrite(bytes,label){
  await cp.writeValueWithResponse(new Uint8Array(bytes));
  const r=await p; const ok=r&&r[2]===1; log(label+': '+(r?(ok?'OK':'refused '+r[2]):'no reply')); return ok;
 }
+let gapEma=0, lastDataAt=0, lastLogged=-1, lastLogT=0;
 let state='idle', accMs=0, runStart=0, zeroSince=0, moveSince=0, guardUntil=0;
 function setBtn(){ const b=$('btnStart');
  b.textContent={idle:'START',starting:'STARTING…',running:'PAUSE',paused:'RESUME'}[state];
@@ -92,7 +93,8 @@ $('btnStop').onclick=()=>stopBelt('button');
 function onData(dv){
  try{const f=dv.getUint16(0,true);
   if(f&1) return;
-  lastRaw=dv.getUint16(2,true); $('rRaw').textContent=lastRaw;
+  lastRaw=dv.getUint16(2,true); $('rRaw').textContent=lastRaw; { const n=Date.now(); if(lastDataAt) gapEma=gapEma?gapEma*0.8+(n-lastDataAt)*0.2:(n-lastDataAt); lastDataAt=n; }
+  if(lastRaw!==lastLogged && Date.now()-lastLogT>2000){ log('Belt raw '+lastRaw); lastLogged=lastRaw; lastLogT=Date.now(); }
   { let o=4; if(f&2)o+=2; if(f&4)o+=3; if(f&8){ inclRaw=dv.getInt16(o,true); inclSeen=Date.now(); } }
   if(!dataUnit && timer && idx>=0 && lastRaw>0 && Date.now()-startT>8000){ // learn data unit from first section
     const r=SPEEDS[idx]/lastRaw; dataUnit=Math.abs(r-0.1)<Math.abs(r-0.01)?0.1:0.01; log('Data unit = '+dataUnit);
@@ -113,6 +115,7 @@ async function connect(known,quiet){
   cp=await srv.getCharacteristic(C_CP); await cp.startNotifications();
   cp.addEventListener('characteristicvaluechanged',e=>{const v=new Uint8Array(e.target.value.buffer);if(cpWaiter){cpWaiter(v);cpWaiter=null}});
   try{ const st=await srv.getCharacteristic(0x2ada); await st.startNotifications(); st.addEventListener('characteristicvaluechanged',e=>onStatus(new Uint8Array(e.target.value.buffer))); }catch(e){ log('No machine-status feed; using belt speed to detect pause'); }
+  try{ const ts=await srv.getCharacteristic(0x2ad3); await ts.startNotifications(); ts.addEventListener('characteristicvaluechanged',e=>{const v=new Uint8Array(e.target.value.buffer); log('Training status: '+Array.from(v).map(x=>x.toString(16).padStart(2,'0')).join(' ')); if(state==='running' && v[1]===0x01 && Date.now()>guardUntil){ log('Treadmill idle – paused'); pausedFromConsole(); } }); }catch(e){ log('No training-status feed'); }
   log('Connected to '+(dev.name||'treadmill'));
   dev.addEventListener('gattserverdisconnected',()=>{cp=null;$('status').textContent='● Disconnected · tap the Bluetooth button';$('btnConnect').classList.remove('on');$('btnStart').disabled=true});
   const ok=await cpWrite([0x00],'Request control');
@@ -132,13 +135,15 @@ async function goSection(i){idx=i;drawPlan();$('tSpeed').textContent=SPEEDS[i].t
  await setSpeed(SPEEDS[i])}
 
 function onStatus(v){
+ log('Machine status: '+Array.from(v).map(x=>x.toString(16).padStart(2,'0')).join(' '));
  if(Date.now()<guardUntil) return;
  if(v[0]===0x02 && state==='running'){ log('Console '+(v[1]===2?'pause':'stop')+' detected'); pausedFromConsole(); }
  else if(v[0]===0x04 && state==='paused'){ log('Console start detected'); resumedFromConsole(); }
 }
 function watchBelt(){
  const now=Date.now(); if(now<guardUntil){ zeroSince=0; moveSince=0; return; }
- if(lastRaw>0){ zeroSince=0; moveSince=moveSince||now; } else { moveSince=0; zeroSince=zeroSince||now; }
+ const stale=lastDataAt && gapEma && gapEma<1500 && now-lastDataAt>Math.max(2500,gapEma*4);
+ if(lastRaw>0 && !stale){ zeroSince=0; moveSince=moveSince||now; } else { moveSince=0; zeroSince=zeroSince||now; }
  if(state==='running' && zeroSince && now-zeroSince>3000){ log('Belt stopped on console – paused'); pausedFromConsole(); }
  else if(state==='paused' && moveSince && now-moveSince>2000){ log('Belt restarted on console – resuming'); resumedFromConsole(); }
  else if(state==='idle' && cp && moveSince && now-moveSince>3000){ log('Belt started on console – taking over'); takeOver(); }
@@ -153,6 +158,7 @@ async function takeOver(){ state='running'; aborted=false; accMs=0; runStart=Dat
 function startTimer(){
  if(timer) clearInterval(timer);
  timer=setInterval(async()=>{
+  watchBelt();
   const s=elapsedS(),total=SPEEDS.length*SECTION_MIN*60;
   $('elapsed').textContent=fmt(s);
   if(state!=='running'){ $('next').textContent=state==='paused'?'II':'–'; return; }
