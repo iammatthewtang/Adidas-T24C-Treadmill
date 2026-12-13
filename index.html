@@ -7,7 +7,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#111111">
-<title>Adidas T-24C (v17.4)</title>
+<title>Adidas T-24C (v17.5)</title>
 <style>
 *{box-sizing:border-box}
 body{font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;background:#fff;color:#111;max-width:560px;margin:0 auto;padding:26px 16px 22px}
@@ -30,6 +30,8 @@ button{font-family:inherit;cursor:pointer}
 #btnStart{font-size:16px;padding:20px 0;border-radius:12px;background:#111;color:#fff;border:0;font-weight:600}
 #btnStart:disabled{background:#999}
 #btnStart.paused{background:#555}
+#btnStart.confirm{background:#2f62c0}
+tr.pend td{background:#dfe8fb;font-weight:600}
 #btnStop{font-size:16px;padding:20px 0;border-radius:12px;background:#c62828;color:#fff;border:0;font-weight:600}
 .status{font-size:12px;color:#777;margin:8px 0 22px}
 .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px}
@@ -44,7 +46,7 @@ tr.p{cursor:pointer;-webkit-tap-highlight-color:transparent} tr.p:active td{back
 </style>
 </head>
 <body>
-<h1><svg class="logo" viewBox="40 44 362 212" aria-hidden="true"><path fill="#111" d="M46 230L113 192L150 253L60 253Z M127 158L195 120L276 253L185 253Z M206 88L274 48L398 253L306 253Z"/></svg>Adidas T-24C <span class="ver">(v17.4)</span></h1>
+<h1><svg class="logo" viewBox="40 44 362 212" aria-hidden="true"><path fill="#111" d="M46 230L113 192L150 253L60 253Z M127 158L195 120L276 253L185 253Z M206 88L274 48L398 253L306 253Z"/></svg>Adidas T-24C <span class="ver">(v17.5)</span></h1>
 <div class="sub"><span>Incline Walk · Level 12 ·</span><span class="seg" id="seg"><button data-m="30" class="on">30</button><button data-m="20">20</button><button data-m="15">15</button></span><span>Mins</span></div>
 <div class="grid">
  <div class="card"><div class="lbl">Elapsed</div><div class="val" id="elapsed">0:00</div></div>
@@ -74,13 +76,14 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
 const COUNTDOWN=0;
 let inclRaw=null, inclSeen=0;
+let pendingRow=-1, pendingT=null;
 let cp, cpWaiter=null, timer=null, startT, idx=-1, lastRaw=0, aborted=false, lastTrip=0;
 let old=JSON.parse(localStorage.getItem('t24c_cal')||'null');
 let dataUnit = parseFloat(localStorage.getItem('t24c_dataUnit'))||(old&&old.data ? (Math.abs(old.data-0.1)<Math.abs(old.data-0.01)?0.1:0.01) : null); // km/h per data unit
 
 function lab(m){ const t=Math.round(m*60); return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0'); }
 function drawPlan(){const t=$('plan');t.querySelectorAll('tr.p').forEach(r=>r.remove());
- SPEEDS.forEach((v,i)=>{const r=t.insertRow();r.className='p'+(i===idx?' now':'');r.innerHTML=`<td>${i+1}</td><td>${lab(i*SECTION_MIN)} – ${lab((i+1)*SECTION_MIN)}</td><td>${v.toFixed(1)}</td>`})}
+ SPEEDS.forEach((v,i)=>{const r=t.insertRow();r.className='p'+(i===idx?' now':'')+(i===pendingRow?' pend':'');r.innerHTML=`<td>${i+1}</td><td>${lab(i*SECTION_MIN)} – ${lab((i+1)*SECTION_MIN)}</td><td>${v.toFixed(1)}</td>`})}
 drawPlan();
 function beep(f=880,ms=150){try{const a=beep.ctx||(beep.ctx=new (window.AudioContext||window.webkitAudioContext)());const o=a.createOscillator(),g=a.createGain();o.frequency.value=f;o.connect(g);g.connect(a.destination);g.gain.value=.2;o.start();o.stop(a.currentTime+ms/1000)}catch(e){}}
 
@@ -103,6 +106,8 @@ let state='idle', accMs=0, runStart=0, zeroSince=0, moveSince=0, guardUntil=0;
 function setBtn(){ const b=$('btnStart');
  if(stopping){ b.textContent='STOPPING…'; b.disabled=true; return; }
  b.textContent={idle:'START',starting:'STARTING…',running:'PAUSE',paused:'RESUME'}[state];
+ if(state!=='running' && pendingRow>=0){ pendingRow=-1; clearTimeout(pendingT); drawPlan(); }
+ const conf=state==='running'&&pendingRow>=0; if(conf) b.textContent='GO #'+(pendingRow+1); b.classList.toggle('confirm',conf);
  b.disabled=!cp||state==='starting'; b.classList.toggle('paused',state==='paused'); const sg=$('seg'); if(sg) sg.classList.toggle('locked',state!=='idle'); }
 const elapsedS=()=>(accMs+(state==='running'?Date.now()-runStart:0))/1000;
 async function stopBelt(why){
@@ -249,6 +254,7 @@ async function startBelt(){
 }
 
 $('btnStart').onclick=async()=>{
+ if(state==='running' && pendingRow>=0){ const i=pendingRow; clearPending(); await jumpTo(i); return; } // v17.5 confirm
  if(!cp){ log('Tap the Bluetooth button first'); return; }
  if(state==='running'){ // PAUSE
    accMs+=Date.now()-runStart; snapRound(); state='paused'; setBtn(); guardUntil=Date.now()+3000; zeroSeen=false; hist=[];
@@ -310,11 +316,17 @@ $('plan').addEventListener('click',async ev=>{
   const tr=ev.target.closest('tr.p'); if(!tr||stopping||state==='starting') return;
   const i=[...$('plan').querySelectorAll('tr.p')].indexOf(tr); if(i<0) return;
   const startS=i*SECTION_MIN*60;
-  if(state==='running'){ accMs=startS*1000; runStart=Date.now(); hist=[]; guardUntil=Date.now()+8000; /* bigger speed jumps must not look like a console pause */ log('Jump to round '+(i+1)); await goSection(i); }
+  if(state==='running'){ // v17.5: only select; the main button confirms (auto-cancels after 6 s)
+    if(i===idx || i===pendingRow){ clearPending(); return; }
+    pendingRow=i; clearTimeout(pendingT); pendingT=setTimeout(clearPending,6000); drawPlan(); setBtn(); return; }
   else { idx=i; accMs=startS*1000; drawPlan(); log((state==='paused'?'RESUME':'START')+' will begin at round '+(i+1));
          if(state==='paused') localStorage.setItem('t24c_run',JSON.stringify({m:SECTION_MIN,e:startS+SECTION_MIN*60,at:Date.now()})); }
   $('elapsed').textContent=fmt(startS); if(state==='running') $('next').textContent=fmt(SECTION_MIN*60);
 });
+function clearPending(){ clearTimeout(pendingT); if(pendingRow<0) return; pendingRow=-1; drawPlan(); setBtn(); }
+async function jumpTo(i){ if(state!=='running') return; const startS=i*SECTION_MIN*60;
+  accMs=startS*1000; runStart=Date.now(); hist=[]; guardUntil=Date.now()+8000; /* bigger speed jumps must not look like a console pause */
+  log('Jump to round '+(i+1)); $('elapsed').textContent=fmt(startS); $('next').textContent=fmt(SECTION_MIN*60); await goSection(i); }
 autoConnect();
 
 
