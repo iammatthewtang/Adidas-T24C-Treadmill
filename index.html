@@ -7,17 +7,17 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#111111">
-<title>Adidas T-24C (v18.4)</title>
+<title>Adidas T-24C (v18.5)</title>
 <style>
 *{box-sizing:border-box}
-body{font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;background:#fff;color:#111;max-width:560px;margin:0 auto;padding:20px 16px 22px}
+body{font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;background:#fff;color:#111;max-width:560px;margin:0 auto;padding:29px 16px 22px}
 h1{font-size:clamp(34px,10.65vw,62px);line-height:1.05;white-space:nowrap;margin:0;font-weight:700;letter-spacing:-1.3px}
 h1 .logo{height:.72em;width:auto;margin-right:.1em;vertical-align:baseline}
 h1 .ver,.sub{color:#777;font-size:13px;font-weight:400;letter-spacing:0}
 h1 .ver{font-size:9px;margin-left:-.2em}
-.sub{margin:9px 0 11px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.sub{margin:12px 0 14px;display:flex;align-items:center;gap:6px;white-space:nowrap}
 .seg{display:flex;flex:1;margin:0 0 0 10px;position:relative;top:-3px;border:1px solid #ccc;border-radius:9px;overflow:hidden;vertical-align:middle}
-.seg button{flex:1;font:inherit;font-size:13px;line-height:1;height:24px;border:0;background:#fff;color:#777;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+.seg button{flex:1;font:inherit;font-size:13px;line-height:1;height:31px;border:0;background:#fff;color:#777;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
 .seg button+button{border-left:1px solid #ccc}
 .seg button.on{background:#111;color:#fff;font-weight:600}
 .seg.locked{opacity:.5;pointer-events:none}
@@ -35,20 +35,19 @@ tr.pend td{background:#cccccc;font-weight:600}
 #btnStop{font-size:16px;padding:10px 0;border-radius:12px;background:#c62828;color:#fff;border:0;font-weight:600}
 .status{font-size:12px;color:#777;margin:20px 0 22.3px} /* v18: sits just below the screen; scroll to see it */
 .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
-.card{background:#f3f3f3;border-radius:12px;padding:6px 12px}
+.card{background:#f3f3f3;border-radius:12px;padding:9px 12px}
 .lbl{font-size:12px;color:#777;text-transform:uppercase;letter-spacing:.5px}
-.val{font-size:29px;font-weight:700;line-height:1.05}
+.val{font-size:29px;font-weight:700;line-height:1.15}
 table{font-variant-numeric:tabular-nums;width:100%;border-collapse:collapse;font-size:13px}
 td,th{padding:8.35px 8px;border-bottom:1px solid #e5e5e5;text-align:left} th{color:#777;font-weight:500}
 th{padding-top:5.7px;padding-bottom:5.7px}
 tr.now td{background:#111;color:#fff;font-weight:600}
-tr.p td{padding-top:5px;padding-bottom:5px}
-tr.p{height:33.75px;cursor:pointer;-webkit-tap-highlight-color:transparent} tr.p:active td{background:#ddd}
+tr.p{height:34px;cursor:pointer;-webkit-tap-highlight-color:transparent} tr.p:active td{background:#ddd}
 #log{margin-top:0;font-family:Menlo,monospace;font-size:11px;color:#888;background:#f7f7f7;border-radius:8px;padding:8px;white-space:pre-wrap;max-height:160px;overflow:auto}
 </style>
 </head>
 <body>
-<h1><svg class="logo" viewBox="40 44 362 212" aria-hidden="true"><path fill="#111" d="M46 230L113 192L150 253L60 253Z M127 158L195 120L276 253L185 253Z M206 88L274 48L398 253L306 253Z"/></svg>Adidas T-24C <span class="ver">(v18.4)</span></h1>
+<h1><svg class="logo" viewBox="40 44 362 212" aria-hidden="true"><path fill="#111" d="M46 230L113 192L150 253L60 253Z M127 158L195 120L276 253L185 253Z M206 88L274 48L398 253L306 253Z"/></svg>Adidas T-24C <span class="ver">(v18.5)</span></h1>
 <div class="sub"><span>Incline Walk · Level 12 ·</span><span class="seg" id="seg"><button data-m="30" class="on">30</button><button data-m="20">20</button><button data-m="15">15</button></span><span>Mins</span></div>
 <div class="grid">
  <div class="card"><div class="lbl">Elapsed</div><div class="val" id="elapsed">0:00</div></div>
@@ -61,14 +60,7 @@ tr.p{height:33.75px;cursor:pointer;-webkit-tap-highlight-color:transparent} tr.p
 <div id="log"></div>
 <span id="tSpeed" hidden></span><span id="rRaw" hidden></span>
 <script>
-const SPEEDS=[4.0,4.2,4.4,4.6,4.8,5.0,4.8,4.6,4.4,4.2,4.0]; // v18.4: 11 rounds, 5.0 peak is double length
-const UNITS =[1,1,1,1,1,2,1,1,1,1,1];                          // round length in units (30 min plan: 1 unit = 2:30)
-const NU=UNITS.reduce((a,b)=>a+b,0);
-let SECTION_MIN=30/NU;                                           // minutes per unit
-const rs=i=>UNITS.slice(0,i).reduce((a,b)=>a+b,0)*SECTION_MIN*60; // round start (s)
-const rl=i=>UNITS[i]*SECTION_MIN*60;                              // round length (s)
-const totalS=()=>NU*SECTION_MIN*60;
-const ro=s=>{let i=0; while(i<SPEEDS.length-1 && s>=rs(i+1)) i++; return i;}; // round at second s
+let SECTION_MIN=3; const SPEEDS=[4.0,4.2,4.4,4.6,4.8,4.8,4.6,4.4,4.2,4.0];
 const LIMIT_KMH=5.15;         // block targets above this; auto-stop when belt reads >= 5.2 (LIMIT+0.05)
 const CMD_UNIT=0.1;           // km/h per speed-command unit (confirmed on this dongle)
 const INCLINE_RAW=117;        // = max incline (level 12) on this treadmill
@@ -92,7 +84,7 @@ let dataUnit = parseFloat(localStorage.getItem('t24c_dataUnit'))||(old&&old.data
 
 function lab(m){ const t=Math.round(m*60); return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0'); }
 function drawPlan(){const t=$('plan');t.querySelectorAll('tr.p').forEach(r=>r.remove());
- SPEEDS.forEach((v,i)=>{const r=t.insertRow();r.className='p'+(i===idx?' now':'')+(i===pendingRow?' pend':'');r.innerHTML=`<td>${i+1}</td><td>${lab(rs(i)/60)} – ${lab((rs(i)+rl(i))/60)}</td><td>${v.toFixed(1)}</td>`})}
+ SPEEDS.forEach((v,i)=>{const r=t.insertRow();r.className='p'+(i===idx?' now':'')+(i===pendingRow?' pend':'');r.innerHTML=`<td>${i+1}</td><td>${lab(i*SECTION_MIN)} – ${lab((i+1)*SECTION_MIN)}</td><td>${v.toFixed(1)}</td>`})}
 drawPlan();
 function beep(f=880,ms=150){try{const a=beep.ctx||(beep.ctx=new (window.AudioContext||window.webkitAudioContext)());const o=a.createOscillator(),g=a.createGain();o.frequency.value=f;o.connect(g);g.connect(a.destination);g.gain.value=.2;o.start();o.stop(a.currentTime+ms/1000)}catch(e){}}
 
@@ -219,7 +211,7 @@ function watchBelt(){
  }
 }
 // v17.3: a pause rewinds to the start of the current round
-function snapRound(){ accMs=rs(ro(accMs/1000))*1000; $('elapsed').textContent=fmt(accMs/1000); }
+function snapRound(){ const sec=SECTION_MIN*60*1000; accMs=Math.floor(accMs/sec)*sec; $('elapsed').textContent=fmt(accMs/1000); }
 function pausedFromConsole(at){ if(state!=='running')return; const t=Math.max(runStart,at||Date.now()); accMs+=t-runStart; snapRound(); log('Paused – resume from start of round '+(idx+1)+' ('+fmt(accMs/1000)+')'); dropStart=0; zeroSeen=false; hist=[]; state='paused'; setBtn(); }
 async function resumedFromConsole(){ if(state!=='paused')return; inclMax=0; dropStart=0; hist=[]; state='running'; runStart=Date.now(); setBtn(); if(!timer) startTimer();
  guardUntil=Date.now()+3000; await sleep(1500); await cpWrite([0x00],'Request control');
@@ -235,14 +227,14 @@ let lastTick=0, ticking=false;
 async function tick(){
   if(ticking) return; ticking=true; lastTick=Date.now();
   try{
-  if(state==='running'||state==='paused') localStorage.setItem('t24c_run',JSON.stringify({n:SPEEDS.length,m:SECTION_MIN,e:elapsedS(),at:Date.now()}));
+  if(state==='running'||state==='paused') localStorage.setItem('t24c_run',JSON.stringify({m:SECTION_MIN,e:elapsedS(),at:Date.now()}));
   watchBelt();
-  const s=elapsedS(),total=totalS();
+  const s=elapsedS(),total=SPEEDS.length*SECTION_MIN*60;
   $('elapsed').textContent=fmt(s);
   if(state!=='running'){ $('next').textContent=state==='paused'?'II':'–'; return; }
   if(s>=total){$('next').textContent='done';await stopBelt('finished');return}
-  const w=ro(s); $('next').textContent=fmt(rs(w)+rl(w)-s);
-  if(w!==idx){ if(document.visibilityState!=='visible') log('Section '+(w+1)+' sent while app in background'); await goSection(w); }
+  $('next').textContent=fmt(SECTION_MIN*60-(s%(SECTION_MIN*60)));
+  const w=Math.floor(s/(SECTION_MIN*60)); if(w!==idx){ if(document.visibilityState!=='visible') log('Section '+(w+1)+' sent while app in background'); await goSection(w); }
   } finally { ticking=false; }
 }
 function startTimer(){
@@ -278,12 +270,12 @@ $('btnStart').onclick=async()=>{
  // START
  aborted=false; inclMax=0; dropStart=0; state='starting'; setBtn(); beep(660); guardUntil=Date.now()+15000;
  if(!await startBelt()) return;
- await cpWrite([0x0D,...u16(Math.round(totalS()))],'Target time '+Math.round(SECTION_MIN*NU)+':00 (for console)');
- const from=Math.max(idx,0); accMs=rs(from)*1000; await goSection(from); state='running'; runStart=Date.now(); hist=[]; guardUntil=Date.now()+2000; setBtn(); startTimer(); inclineLater();
+ await cpWrite([0x0D,...u16(SPEEDS.length*SECTION_MIN*60)],'Target time '+(SECTION_MIN*10)+':00 (for console)');
+ const from=Math.max(idx,0); accMs=from*SECTION_MIN*60*1000; await goSection(from); state='running'; runStart=Date.now(); hist=[]; guardUntil=Date.now()+2000; setBtn(); startTimer(); inclineLater();
 };
 
-function showMode(){ const m=String(Math.round(SECTION_MIN*NU)); document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.m===m)); }
-document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{ if(state!=='idle')return; SECTION_MIN=parseInt(b.dataset.m)/NU; showMode(); drawPlan(); });
+function showMode(){ const m=String(Math.round(SECTION_MIN*10)); document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.m===m)); }
+document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{ if(state!=='idle')return; SECTION_MIN=parseInt(b.dataset.m)/10; showMode(); drawPlan(); });
 showMode();
 $('btnConnect').onclick=()=>{ if(!cp) connect(); };
 // Auto-pair on open: works only if Chrome remembers the treadmill (needs the Web Bluetooth permissions flag)
@@ -305,38 +297,38 @@ async function autoConnect(){
 // v17.2: a reload drops Bluetooth and the treadmill stops itself (safety). Restore the workout so RESUME carries on.
 (function restoreRun(){ try{
   const r=JSON.parse(localStorage.getItem('t24c_run')||'null'); if(!r) return;
-  if(r.n!==SPEEDS.length){ localStorage.removeItem('t24c_run'); return; }
-  const total=NU*r.m*60;
-  if(Date.now()-r.at>30*60000 || (r.r==null && r.e>=total-5)){ localStorage.removeItem('t24c_run'); return; }
-  SECTION_MIN=r.m; showMode(); idx=(r.r!=null)?r.r:Math.max(0,ro(r.e)-1); r.e=rs(idx); accMs=r.e*1000; /* v17.3: back to start of the previous round */ state='paused'; drawPlan(); setBtn();
+  if(r.n!=null || ![30,20,15].includes(Math.round(r.m*SPEEDS.length))){ localStorage.removeItem('t24c_run'); return; } // v18.5: ignore runs saved by the 11/12-round plans
+  const total=SPEEDS.length*r.m*60;
+  if(Date.now()-r.at>30*60000 || r.e>=total-5){ localStorage.removeItem('t24c_run'); return; }
+  SECTION_MIN=r.m; showMode(); idx=Math.max(0,Math.floor(r.e/(SECTION_MIN*60))-1); r.e=idx*SECTION_MIN*60; accMs=r.e*1000; /* v17.3: back to start of the previous round */ state='paused'; drawPlan(); setBtn();
   $('elapsed').textContent=fmt(r.e); $('next').textContent='II';
   log('Workout restored to round '+(idx+1)+' ('+fmt(r.e)+', '+SPEEDS[idx].toFixed(1)+' km/h) – tap Bluetooth, then RESUME');
  }catch(e){} })();
 // v17.3: Bluetooth dropped mid-workout → go back to the start of the previous round, wait for RESUME
 function rollBackRound(){
   if(stopping || (state!=='running' && state!=='paused' && state!=='starting')) return;
-  const e=elapsedS(); idx=Math.max(0,ro(e)-1); accMs=rs(idx)*1000;
+  const e=elapsedS(); idx=Math.max(0,Math.floor(e/(SECTION_MIN*60))-1); accMs=idx*SECTION_MIN*60*1000;
   state='paused'; hist=[]; zeroSeen=false; drawPlan(); setBtn();
   $('elapsed').textContent=fmt(accMs/1000); $('next').textContent='II';
-  localStorage.setItem('t24c_run',JSON.stringify({n:SPEEDS.length,m:SECTION_MIN,r:idx,e:accMs/1000,at:Date.now()})); // reload later lands on the same round
+  localStorage.setItem('t24c_run',JSON.stringify({m:SECTION_MIN,e:accMs/1000+SECTION_MIN*60,at:Date.now()})); // reload later lands on the same round
   log('Disconnected – back to round '+(idx+1)+' ('+fmt(accMs/1000)+', '+SPEEDS[idx].toFixed(1)+' km/h). Tap Bluetooth, then RESUME');
 }
 // v17.4: tap a row to jump to that level (countdown restarts at the level's start)
 $('plan').addEventListener('click',async ev=>{
   const tr=ev.target.closest('tr.p'); if(!tr||stopping||state==='starting') return;
   const i=[...$('plan').querySelectorAll('tr.p')].indexOf(tr); if(i<0) return;
-  const startS=rs(i);
+  const startS=i*SECTION_MIN*60;
   if(state==='running'){ // v17.5: only select; the main button confirms (auto-cancels after 6 s)
     if(i===idx || i===pendingRow){ clearPending(); return; }
     pendingRow=i; clearTimeout(pendingT); pendingT=setTimeout(clearPending,6000); drawPlan(); setBtn(); return; }
   else { idx=i; accMs=startS*1000; drawPlan(); log((state==='paused'?'RESUME':'START')+' will begin at round '+(i+1));
-         if(state==='paused') localStorage.setItem('t24c_run',JSON.stringify({n:SPEEDS.length,m:SECTION_MIN,r:i,e:startS,at:Date.now()})); }
-  $('elapsed').textContent=fmt(startS); if(state==='running') $('next').textContent=fmt(rl(i));
+         if(state==='paused') localStorage.setItem('t24c_run',JSON.stringify({m:SECTION_MIN,e:startS+SECTION_MIN*60,at:Date.now()})); }
+  $('elapsed').textContent=fmt(startS); if(state==='running') $('next').textContent=fmt(SECTION_MIN*60);
 });
 function clearPending(){ clearTimeout(pendingT); if(pendingRow<0) return; pendingRow=-1; drawPlan(); setBtn(); }
-async function jumpTo(i){ if(state!=='running') return; const startS=rs(i);
+async function jumpTo(i){ if(state!=='running') return; const startS=i*SECTION_MIN*60;
   accMs=startS*1000; runStart=Date.now(); hist=[]; guardUntil=Date.now()+8000; /* bigger speed jumps must not look like a console pause */
-  log('Jump to round '+(i+1)); $('elapsed').textContent=fmt(startS); $('next').textContent=fmt(rl(i)); await goSection(i); }
+  log('Jump to round '+(i+1)); $('elapsed').textContent=fmt(startS); $('next').textContent=fmt(SECTION_MIN*60); await goSection(i); }
 autoConnect();
 
 
