@@ -7,17 +7,17 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#111111">
-<title>Adidas T-24C (v19)</title>
+<title>Adidas T-24C (v19.1)</title>
 <style>
 *{box-sizing:border-box}
-body{font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;background:#fff;color:#111;max-width:560px;margin:0 auto;padding:29px 16px 22px}
+body{font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;background:#fff;color:#111;max-width:560px;margin:0 auto;padding:var(--pt) 16px 22px}
 h1{font-size:clamp(34px,10.65vw,62px);line-height:1.05;white-space:nowrap;margin:0;font-weight:700;letter-spacing:-1.3px}
 h1 .logo{height:.72em;width:auto;margin-right:.1em;vertical-align:baseline}
 h1 .ver,.sub{color:#777;font-size:13px;font-weight:400;letter-spacing:0}
 h1 .ver{font-size:9px;margin-left:-.2em}
-.sub{margin:12px 0 14px;display:flex;align-items:center;gap:6px;white-space:nowrap}
-.seg{display:flex;flex:1;margin:0 0 0 10px;position:relative;top:-3px;border:1px solid #ccc;border-radius:9px;overflow:hidden;vertical-align:middle}
-.seg button{flex:1;font:inherit;font-size:13px;line-height:1;height:31px;border:0;background:#fff;color:#777;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+.sub{margin:var(--g1) 0 var(--g);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.seg{display:flex;flex:1;margin:0 0 0 10px;position:relative;top:0;border:1px solid #ccc;border-radius:9px;overflow:hidden;vertical-align:middle}
+.seg button{flex:1;font:inherit;font-size:13px;line-height:1;height:36px;border:0;background:#fff;color:#777;padding:2px 0 0;cursor:pointer;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
 .seg button+button{border-left:1px solid #ccc}
 .seg button.on{background:#111;color:#fff;font-weight:600}
 .seg.locked{opacity:.5;pointer-events:none}
@@ -33,25 +33,29 @@ button{font-family:inherit;cursor:pointer}
 #btnStart.confirm{background:#cccccc;color:#111}
 #btnStop{font-size:16px;padding:10px 0;border-radius:12px;background:#c62828;color:#fff;border:0;font-weight:600}
 .status{font-size:12px;color:#777;margin:20px 0 22.3px} /* v18: sits just below the screen; scroll to see it */
-.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:0}
 .card{background:#f3f3f3;border-radius:12px;padding:9px 12px}
 .lbl{font-size:12px;color:#777;text-transform:uppercase;letter-spacing:.5px}
 .val{font-size:29px;font-weight:700;line-height:1.15}
-/* v19: 11 rounds as outlined tiles: up the left column, 5.0 across the top, down the right */
-#plan{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:50px;gap:8px;margin:15px 0 0;font-variant-numeric:tabular-nums}
-#plan .p{display:flex;align-items:center;justify-content:space-between;padding:0 14px;border-radius:12px;border:1px solid #dcdcdc;background:#fff;font-size:13px;color:#777;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+/* v19.1: 12 even rounds as outlined tiles: up the left column, across the two 5.0s, down the right, with arrows */
+#plan{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:47px;gap:12px 35px;margin:var(--g) 0 0;font-variant-numeric:tabular-nums}
+#plan .p{position:relative;display:flex;align-items:center;justify-content:space-between;padding:0 14px;border-radius:12px;border:1px solid #dcdcdc;background:#fff;font-size:13px;color:#777;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 #plan .p b{font-size:23px;color:#111}
 #plan .p:active{background:#ddd}
-#plan .peak{grid-column:1/3}
+/* direction markers: one small V arrow, only rotated, centred in each gap; not tappable */
+#plan .p[data-arrow]:not([data-arrow=""])::before{content:'';position:absolute;pointer-events:none;width:8px;height:9px;left:calc(50% - 4px);top:-11.5px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 9' fill='none' stroke='%23999999' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 6L4 3L7 6'/%3E%3C/svg%3E") center/8px 9px no-repeat}
+#plan .p[data-arrow=down]:not([data-arrow=""])::before{transform:rotate(180deg)}
+#plan .p[data-arrow=right]:not([data-arrow=""])::before{left:-22.5px;top:calc(50% - 4.5px);transform:rotate(90deg)}
 #plan .done,#plan .done b{color:#bbb} #plan .done{border-color:#ececec}
 #plan .now{background:#111;border-color:#111;color:#fff;font-weight:600} #plan .now b{color:#fff}
 #plan .pend,#plan .pend b{color:#111} #plan .pend{background:#ccc;border-color:#ccc;font-weight:600}
 .btns button{height:55px;padding-top:0!important;padding-bottom:0!important}
 #log{margin-top:0;font-family:Menlo,monospace;font-size:11px;color:#888;background:#f7f7f7;border-radius:8px;padding:8px;white-space:pre-wrap;max-height:160px;overflow:auto}
+:root{--pt:15.5px;--g:19.9px;--g1:12.75px}
 </style>
 </head>
 <body>
-<h1><svg class="logo" viewBox="40 44 362 212" aria-hidden="true"><path fill="#111" d="M46 230L113 192L150 253L60 253Z M127 158L195 120L276 253L185 253Z M206 88L274 48L398 253L306 253Z"/></svg>Adidas T-24C <span class="ver">(v19)</span></h1>
+<h1><svg class="logo" viewBox="40 44 362 212" aria-hidden="true"><path fill="#111" d="M46 230L113 192L150 253L60 253Z M127 158L195 120L276 253L185 253Z M206 88L274 48L398 253L306 253Z"/></svg>Adidas T-24C <span class="ver">(v19.1)</span></h1>
 <div class="sub"><span>Incline Walk · Level 12 ·</span><span class="seg" id="seg"><button data-m="30" class="on">30</button><button data-m="20">20</button><button data-m="15">15</button></span><span>Mins</span></div>
 <div class="grid">
  <div class="card"><div class="lbl">Elapsed</div><div class="val" id="elapsed">0:00</div></div>
@@ -59,18 +63,17 @@ button{font-family:inherit;cursor:pointer}
  <div class="card"><div class="lbl">Speed</div><div class="val" id="rSpeed">–</div></div>
 </div>
 <div id="plan"></div>
-<div class="btns" style="margin-top:15px"><button id="btnConnect" aria-label="Bluetooth" title="Bluetooth"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/></svg></button><button id="btnStart" disabled>START</button><button id="btnStop">STOP</button></div>
+<div class="btns" style="margin-top:var(--g)"><button id="btnConnect" aria-label="Bluetooth" title="Bluetooth"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/></svg></button><button id="btnStart" disabled>START</button><button id="btnStop">STOP</button></div>
 <div class="status" id="status">● Not connected · auto-stop at 5.2 km/h</div>
 <div id="log"></div>
 <span id="tSpeed" hidden></span><span id="rRaw" hidden></span>
 <script>
 let SECTION_MIN=3; // = total workout minutes / 10 (the 30 / 20 / 15 toggle)
-const SPEEDS=[4.0,4.2,4.4,4.6,4.8,5.0,4.8,4.6,4.4,4.2,4.0]; // v19: 11 rounds, one 5.0 peak
-const PEAK=5;
-// v19: the peak is 1/12 of the total (2:30 of 30), the other ten rounds are 11/120 each (2:45)
+const SPEEDS=[4.0,4.2,4.4,4.6,4.8,5.0,5.0,4.8,4.6,4.4,4.2,4.0]; // v19.1: 12 even rounds, two 5.0s in the middle
+// v19.1: every round is 1/12 of the total (2:30 of 30)
 const totalS=()=>SECTION_MIN*600;
-const durS=i=>i===PEAK?totalS()/12:totalS()*11/120;
-const startOf=i=>i<=PEAK? i*totalS()*11/120 : (i-1)*totalS()*11/120+totalS()/12;
+const durS=i=>totalS()/12;
+const startOf=i=>i*totalS()/12;
 const roundAt=s=>{ let i=SPEEDS.length-1; while(i>0 && s<startOf(i)-0.001) i--; return i; };
 const LIMIT_KMH=5.15;         // block targets above this; auto-stop when belt reads >= 5.2 (LIMIT+0.05)
 const CMD_UNIT=0.1;           // km/h per speed-command unit (confirmed on this dongle)
@@ -93,8 +96,9 @@ let cp, cpWaiter=null, timer=null, startT, idx=-1, lastRaw=0, aborted=false, las
 let old=JSON.parse(localStorage.getItem('t24c_cal')||'null');
 let dataUnit = parseFloat(localStorage.getItem('t24c_dataUnit'))||(old&&old.data ? (Math.abs(old.data-0.1)<Math.abs(old.data-0.01)?0.1:0.01) : null); // km/h per data unit
 
-const ORDER=[PEAK,4,6,3,7,2,8,1,9,0,10]; // screen order: peak, then each pair left (going up) and right (coming down)
-function drawPlan(){ $('plan').innerHTML=ORDER.map(i=>`<div class="p${i===PEAK?' peak':''}${i===idx?' now':i<idx?' done':''}${i===pendingRow?' pend':''}" data-i="${i}"><b>${SPEEDS[i].toFixed(1)}</b><span>#${i+1} · ${fmt(startOf(i))}</span></div>`).join(''); }
+const ORDER=[5,6,4,7,3,8,2,9,1,10,0,11]; // screen order, row by row: left = going up, right = coming down
+const arrow=i=>i<5?'up':i>6?'down':i===6?'right':'';
+function drawPlan(){ $('plan').innerHTML=ORDER.map(i=>`<div class="p${i===idx?' now':i<idx?' done':''}${i===pendingRow?' pend':''}" data-i="${i}" data-arrow="${arrow(i)}"><b>${SPEEDS[i].toFixed(1)}</b><span>#${i+1} · ${fmt(startOf(i))}</span></div>`).join(''); }
 drawPlan();
 function beep(f=880,ms=150){try{const a=beep.ctx||(beep.ctx=new (window.AudioContext||window.webkitAudioContext)());const o=a.createOscillator(),g=a.createGain();o.frequency.value=f;o.connect(g);g.connect(a.destination);g.gain.value=.2;o.start();o.stop(a.currentTime+ms/1000)}catch(e){}}
 
@@ -237,7 +241,7 @@ let lastTick=0, ticking=false;
 async function tick(){
   if(ticking) return; ticking=true; lastTick=Date.now();
   try{
-  if(state==='running'||state==='paused') localStorage.setItem('t24c_run',JSON.stringify({v:19,m:SECTION_MIN,e:elapsedS(),at:Date.now()}));
+  if(state==='running'||state==='paused') localStorage.setItem('t24c_run',JSON.stringify({v:191,m:SECTION_MIN,e:elapsedS(),at:Date.now()}));
   watchBelt();
   const s=elapsedS(),total=totalS();
   $('elapsed').textContent=fmt(s);
@@ -307,7 +311,7 @@ async function autoConnect(){
 // v17.2: a reload drops Bluetooth and the treadmill stops itself (safety). Restore the workout so RESUME carries on.
 (function restoreRun(){ try{
   const r=JSON.parse(localStorage.getItem('t24c_run')||'null'); if(!r) return;
-  if(r.v!==19 || ![30,20,15].includes(Math.round(r.m*10))){ localStorage.removeItem('t24c_run'); return; } // v19: ignore runs saved by older plans
+  if(r.v!==191 || ![30,20,15].includes(Math.round(r.m*10))){ localStorage.removeItem('t24c_run'); return; } // v19: ignore runs saved by older plans
   const total=r.m*600;
   if(Date.now()-r.at>30*60000 || r.e>=total-5){ localStorage.removeItem('t24c_run'); return; }
   SECTION_MIN=r.m; showMode(); idx=r.keep?roundAt(r.e):Math.max(0,roundAt(r.e)-1); r.e=startOf(idx); accMs=r.e*1000; /* v17.3: back to start of the previous round */ state='paused'; drawPlan(); setBtn();
@@ -320,7 +324,7 @@ function rollBackRound(){
   const e=elapsedS(); idx=Math.max(0,roundAt(e)-1); accMs=startOf(idx)*1000;
   state='paused'; hist=[]; zeroSeen=false; drawPlan(); setBtn();
   $('elapsed').textContent=fmt(accMs/1000); $('next').textContent='II';
-  localStorage.setItem('t24c_run',JSON.stringify({v:19,keep:1,m:SECTION_MIN,e:accMs/1000,at:Date.now()})); // reload later lands on the same round
+  localStorage.setItem('t24c_run',JSON.stringify({v:191,keep:1,m:SECTION_MIN,e:accMs/1000,at:Date.now()})); // reload later lands on the same round
   log('Disconnected – back to round '+(idx+1)+' ('+fmt(accMs/1000)+', '+SPEEDS[idx].toFixed(1)+' km/h). Tap Bluetooth, then RESUME');
 }
 // v17.4: tap a row to jump to that level (countdown restarts at the level's start)
@@ -331,7 +335,7 @@ $('plan').addEventListener('click',async ev=>{
     if(i===idx || i===pendingRow){ clearPending(); return; }
     pendingRow=i; clearTimeout(pendingT); pendingT=setTimeout(clearPending,6000); drawPlan(); setBtn(); return; }
   else { idx=i; accMs=startS*1000; drawPlan(); log((state==='paused'?'RESUME':'START')+' will begin at round '+(i+1));
-         if(state==='paused') localStorage.setItem('t24c_run',JSON.stringify({v:19,keep:1,m:SECTION_MIN,e:startS,at:Date.now()})); }
+         if(state==='paused') localStorage.setItem('t24c_run',JSON.stringify({v:191,keep:1,m:SECTION_MIN,e:startS,at:Date.now()})); }
   $('elapsed').textContent=fmt(startS); if(state==='running') $('next').textContent=fmt(durS(i));
 });
 function clearPending(){ clearTimeout(pendingT); if(pendingRow<0) return; pendingRow=-1; drawPlan(); setBtn(); }
