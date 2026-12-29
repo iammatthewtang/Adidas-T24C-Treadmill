@@ -7,7 +7,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#111111">
-<title>Adidas T-24C (v19.2)</title>
+<title>Adidas T-24C (v19.3)</title>
 <style>
 *{box-sizing:border-box}
 body{font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;background:#fff;color:#111;max-width:560px;margin:0 auto;padding:var(--pt) 16px 22px}
@@ -73,7 +73,7 @@ html.duo-in #plan{grid-area:t;height:auto;align-self:stretch;margin:12px 0}
 </style>
 </head>
 <body>
-<h1><svg class="logo" viewBox="40 44 362 212" aria-hidden="true"><path fill="#111" d="M46 230L113 192L150 253L60 253Z M127 158L195 120L276 253L185 253Z M206 88L274 48L398 253L306 253Z"/></svg>Adidas T-24C <span class="ver">(v19.2)</span></h1>
+<h1><svg class="logo" viewBox="40 44 362 212" aria-hidden="true"><path fill="#111" d="M46 230L113 192L150 253L60 253Z M127 158L195 120L276 253L185 253Z M206 88L274 48L398 253L306 253Z"/></svg>Adidas T-24C <span class="ver">(v19.3)</span></h1>
 <div class="sub"><span>Incline Walk · Level 12 ·</span><span class="seg" id="seg"><button data-m="30" class="on">30</button><button data-m="20">20</button><button data-m="15">15</button></span><span>Mins</span></div>
 <div class="grid">
  <div class="card"><div class="lbl">Elapsed</div><div class="val" id="elapsed">0:00</div></div>
@@ -218,7 +218,7 @@ async function connect(known,quiet){
   cp.addEventListener('characteristicvaluechanged',e=>{const v=new Uint8Array(e.target.value.buffer);if(cpWaiter){cpWaiter(v);cpWaiter=null}});
   try{ const st=await srv.getCharacteristic(0x2ada); await st.startNotifications(); st.addEventListener('characteristicvaluechanged',e=>onStatus(new Uint8Array(e.target.value.buffer))); }catch(e){ log('No machine-status feed; using belt speed to detect pause'); }
   try{ const ts=await srv.getCharacteristic(0x2ad3); await ts.startNotifications(); ts.addEventListener('characteristicvaluechanged',e=>{const v=new Uint8Array(e.target.value.buffer); log('Training status: '+Array.from(v).map(x=>x.toString(16).padStart(2,'0')).join(' ')); if(state==='running' && v[1]===0x01 && Date.now()>guardUntil){ log('Treadmill idle – paused'); pausedFromConsole(dropStart||undefined); } }); }catch(e){ log('No training-status feed'); }
-  log('Connected to '+(dev.name||'treadmill'));
+  log('Connected to '+(dev.name||'treadmill')); holdScreen();
   dev.addEventListener('gattserverdisconnected',()=>{cp=null; rollBackRound();$('status').textContent='● Disconnected · tap the Bluetooth button';$('btnConnect').classList.remove('on');$('btnStart').disabled=true});
   const ok=await cpWrite([0x00],'Request control');
   $('status').textContent='● Connected to treadmill · auto-stop at 5.2 km/h';
@@ -401,10 +401,18 @@ document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='visible'){ keepAwake(); if(hiddenAt){ log('Back on screen after '+fmt((Date.now()-hiddenAt)/1000)); hiddenAt=0; } if(timer) tick(); }
   else { hiddenAt=Date.now(); if(state==='running') log('App left the screen – speed changes may pause until you come back'); }
 });
-// v17.2: Bluefy's own "don't let the phone sleep" switch (works where Wake Lock doesn't)
-try{ if(navigator.bluetooth && typeof navigator.bluetooth.setScreenDimEnabled==='function'){ navigator.bluetooth.setScreenDimEnabled(false); log('Bluefy: screen sleep off'); } }catch(e){}
-document.addEventListener('pointerdown',()=>{ if(!wakeLock) keepAwake(); });
-keepAwake();
+// v19.3: Bluefy's own "don't let the screen dim or lock" switch. Bluefy can drop it (app switch, lock, reload),
+// so ask again on every tap, on return to the page, after connecting and every 20 s. It only touches the screen.
+let dimLogged=false;
+function holdScreen(){
+  try{ const bt=navigator.bluetooth; if(!bt || typeof bt.setScreenDimEnabled!=='function') return;
+    const r=bt.setScreenDimEnabled(false); if(r && r.catch) r.catch(()=>{});
+    if(!dimLogged){ dimLogged=true; log('Bluefy: screen sleep off'); } }catch(e){}
+}
+document.addEventListener('pointerdown',()=>{ holdScreen(); if(!wakeLock) keepAwake(); });
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') holdScreen(); });
+setInterval(()=>{ if(document.visibilityState==='visible'){ holdScreen(); keepAwake(); } },20000);
+holdScreen(); keepAwake();
 
 // Which layout: folded (outer screen), unfolded (inner screen), or the normal phone / Mac layout
 function duoLayout(){
@@ -421,7 +429,7 @@ function duoLayout(){
   document.documentElement.style.setProperty('--half','calc(50vw - '+(strip/2+30)+'px)');
   document.documentElement.classList.toggle('duo-in',inner);
   document.documentElement.classList.toggle('duo-out',outer);
-  document.querySelector('h1 .ver').textContent=(inner||outer)?'(v19.2 Duo)':'(v19.2)';
+  document.querySelector('h1 .ver').textContent=(inner||outer)?'(v19.3 Duo)':'(v19.3)';
   drawPlan(); // the loop is drawn to fit the space, so redraw on every size change
 }
 addEventListener('resize',duoLayout); duoLayout();
