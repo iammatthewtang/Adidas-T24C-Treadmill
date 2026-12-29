@@ -71,11 +71,27 @@ html.duo-in #log{grid-area:lg}
 html.duo-out #plan{height:max(170px,calc(100vh - 275px));margin:14px 0 0}
 html.duo-in #plan{grid-area:t;height:auto;align-self:stretch;margin:12px 0}
 .sub .lv{font-size:17px;font-weight:700;color:#111}
+/* Duo rebalance */
+html.duo-out .card{padding:5px 10px} html.duo-out .lbl{font-size:10px;line-height:1.2} html.duo-out .val{font-size:23px}
+html.duo-out .btns button{height:46px}
+html.duo-out #plan{height:max(170px,calc(100vh - 237px))}
+html.duo-out .sub{margin:8px 0 10px}
+html.duo-out .seg,html.duo-in .seg{overflow:visible}
+html.duo-out .seg button,html.duo-in .seg button{height:30px;position:relative}
+html.duo-out .seg button::after,html.duo-in .seg button::after{content:'';position:absolute;left:0;right:0;top:-7px;bottom:-7px}
+html.duo-out .seg button:first-child,html.duo-in .seg button:first-child{border-radius:8px 0 0 8px}
+html.duo-out .seg button:last-child,html.duo-in .seg button:last-child{border-radius:0 8px 8px 0}
+html.duo-in h1,html.duo-in .sub{align-self:baseline}
+html.duo-in .grid{align-self:end} html.duo-in .card{height:62px;padding:6px 12px;display:flex;flex-direction:column;justify-content:center}
+html.duo-in .lbl{line-height:1.2} html.duo-in .val{font-size:29px;line-height:1.1}
+html.duo-in .btns button{height:62px}
+html.duo-in #plan{margin:20px 22px 14px}
+html.duo-in body{grid-template-rows:auto calc(100vh - 134px) auto auto auto}
 </style>
 </head>
 <body>
 <h1><svg class="logo" viewBox="40 44 362 212" aria-hidden="true"><path fill="#111" d="M46 230L113 192L150 253L60 253Z M127 158L195 120L276 253L185 253Z M206 88L274 48L398 253L306 253Z"/></svg>Adidas T-24C <span class="ver">(v19.3)</span></h1>
-<div class="sub"><span>Incline Level <b class="lv">12</b> ·</span><span class="seg" id="seg"><button data-m="30" class="on">30</button><button data-m="20">20</button><button data-m="15">15</button></span><span>Mins</span></div>
+<div class="sub"><span>Incline Level <b class="lv">12</b> ·</span><span class="seg" id="seg"><button data-m="30" class="on">30</button><button data-m="24">24</button><button data-m="18">18</button></span><span>Mins</span></div>
 <div class="grid">
  <div class="card"><div class="lbl">Elapsed</div><div class="val" id="elapsed">0:00</div></div>
  <div class="card"><div class="lbl">Next</div><div class="val" id="next">–</div></div>
@@ -87,7 +103,7 @@ html.duo-in #plan{grid-area:t;height:auto;align-self:stretch;margin:12px 0}
 <div id="log"></div>
 <span id="tSpeed" hidden></span><span id="rRaw" hidden></span>
 <script>
-let SECTION_MIN=3; // = total workout minutes / 10 (the 30 / 20 / 15 toggle)
+let SECTION_MIN=3; // = total workout minutes / 10 (the 30 / 24 / 18 toggle)
 const SPEEDS=[4.0,4.2,4.4,4.6,4.8,5.0,5.0,4.8,4.6,4.4,4.2,4.0]; // v19.1: 12 even rounds, two 5.0s in the middle
 // v19.1: every round is 1/12 of the total (2:30 of 30)
 const totalS=()=>SECTION_MIN*600;
@@ -129,10 +145,11 @@ function drawPlan(){
  const T=L[pts.length];
  const at=s=>{s=((s%T)+T)%T;let lo=0,hi=pts.length;while(hi-lo>1){const m=(lo+hi)>>1;L[m]<=s?lo=m:hi=m;}const a=pts[lo],b=pts[(lo+1)%pts.length],d=L[lo+1]-L[lo]||1,f=(s-L[lo])/d,dx=(b[0]-a[0])/d,dy=(b[1]-a[1])/d;return [a[0]+dx*d*f,a[1]+dy*d*f,dx,dy];};
  const gapAt=k=>duoIn&&(k===0||k===6||k===12)?40:10; // unfolded Duo: keep the fold clear
- const seg=i=>{const a=i*T/12+gapAt(i)/2,b=(i+1)*T/12-gapAt(i+1)/2,o=[],n=[];for(let k=0;k<=60;k++){const [x,y,dx,dy]=at(a+(b-a)*k/60);o.push((x+dy*(band/2-.5)).toFixed(1)+' '+(y-dx*(band/2-.5)).toFixed(1));n.unshift((x-dy*(band/2-.5)).toFixed(1)+' '+(y+dx*(band/2-.5)).toFixed(1));}return 'M'+o.join('L')+'L'+n.join('L')+'Z';};
+ const seg=i=>{const a=i*T/12+gapAt(i)/2,b=(i+1)*T/12-gapAt(i+1)/2,o=[],n=[];for(let k=0;k<=60;k++){const [x,y,dx,dy]=at(a+(b-a)*k/60);o.push((x+dy*(band/2-.5)).toFixed(1)+' '+(y-dx*(band/2-.5)).toFixed(1));n.unshift((x-dy*(band/2-.5)).toFixed(1)+' '+(y+dx*(band/2-.5)).toFixed(1));}const q=o.concat(n).map(p=>p.split(' ').map(Number));let A=0,X=0,Y=0;for(let k=0;k<q.length;k++){const u=q[k],v=q[(k+1)%q.length],c=u[0]*v[1]-v[0]*u[1];A+=c;X+=(u[0]+v[0])*c;Y+=(u[1]+v[1])*c;}
+  return {d:'M'+o.join('L')+'L'+n.join('L')+'Z',x:X/(3*A),y:Y/(3*A)};};
  let out=`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">`;
- for(let i=0;i<12;i++){const [x,y]=at((i+.5)*T/12);
-  out+=`<g class="p${i===idx?' now':i<idx?' done':''}${i===pendingRow?' pend':''}" data-i="${i}"><path d="${seg(i)}"/><text x="${x}" y="${y+(duoOut?8:10)}" font-size="${duoOut?23:duoIn?32:28}" font-weight="700">${SPEEDS[i].toFixed(1)}</text></g>`;}
+ for(let i=0;i<12;i++){const {d,x,y}=seg(i), fs=duoOut?21:duoIn?29:25;
+  out+=`<g class="p${i===idx?' now':i<idx?' done':''}${i===pendingRow?' pend':''}" data-i="${i}"><path d="${d}"/><text x="${x}" y="${y+fs*.36}" font-size="${fs}" font-weight="700">${SPEEDS[i].toFixed(1)}</text></g>`;}
  // direction arrows, not tappable
  for(const k of duoIn?[3,9]:[3,6,9]){const [x,y,dx,dy]=at(k*T/12);out+=`<path d="M-3 3L0 0L3 3" transform="translate(${x} ${y}) rotate(${Math.atan2(dy,dx)*180/Math.PI+90}) translate(0 -1.5)" fill="none" stroke="#999" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>`;}
  // round count in the middle (split either side of the fold on the open Duo)
@@ -353,7 +370,7 @@ async function autoConnect(){
 // v17.2: a reload drops Bluetooth and the treadmill stops itself (safety). Restore the workout so RESUME carries on.
 (function restoreRun(){ try{
   const r=JSON.parse(localStorage.getItem('t24c_run')||'null'); if(!r) return;
-  if(r.v!==191 || ![30,20,15].includes(Math.round(r.m*10))){ localStorage.removeItem('t24c_run'); return; } // v19: ignore runs saved by older plans
+  if(r.v!==191 || ![30,24,18].includes(Math.round(r.m*10))){ localStorage.removeItem('t24c_run'); return; } // v19: ignore runs saved by older plans
   const total=r.m*600;
   if(Date.now()-r.at>30*60000 || r.e>=total-5){ localStorage.removeItem('t24c_run'); return; }
   SECTION_MIN=r.m; showMode(); idx=r.keep?roundAt(r.e):Math.max(0,roundAt(r.e)-1); r.e=startOf(idx); accMs=r.e*1000; /* v17.3: back to start of the previous round */ state='paused'; drawPlan(); setBtn();
