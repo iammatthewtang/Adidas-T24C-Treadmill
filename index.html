@@ -7,7 +7,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#111111">
-<title>Adidas T-24C (v19.1)</title>
+<title>Adidas T-24C (v19.2)</title>
 <style>
 *{box-sizing:border-box}
 body{font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;background:#fff;color:#111;max-width:560px;margin:0 auto;padding:var(--pt) 16px 22px}
@@ -37,25 +37,43 @@ button{font-family:inherit;cursor:pointer}
 .card{background:#f3f3f3;border-radius:12px;padding:9px 12px}
 .lbl{font-size:12px;color:#777;text-transform:uppercase;letter-spacing:.5px}
 .val{font-size:29px;font-weight:700;line-height:1.15}
-/* v19.1: 12 even rounds as outlined tiles: up the left column, across the two 5.0s, down the right, with arrows */
-#plan{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:47px;gap:12px 35px;margin:var(--g) 0 0;font-variant-numeric:tabular-nums}
-#plan .p{position:relative;display:flex;align-items:center;justify-content:space-between;padding:0 14px;border-radius:12px;border:1px solid #dcdcdc;background:#fff;font-size:13px;color:#777;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-#plan .p b{font-size:23px;color:#111}
-#plan .p:active{background:#ddd}
-/* direction markers: one small V arrow, only rotated, centred in each gap; not tappable */
-#plan .p[data-arrow]:not([data-arrow=""])::before{content:'';position:absolute;pointer-events:none;width:8px;height:9px;left:calc(50% - 4px);top:-11.5px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 9' fill='none' stroke='%23999999' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 6L4 3L7 6'/%3E%3C/svg%3E") center/8px 9px no-repeat}
-#plan .p[data-arrow=down]:not([data-arrow=""])::before{transform:rotate(180deg)}
-#plan .p[data-arrow=right]:not([data-arrow=""])::before{left:-22.5px;top:calc(50% - 4.5px);transform:rotate(90deg)}
-#plan .done,#plan .done b{color:#bbb} #plan .done{border-color:#ececec}
-#plan .now{background:#111;border-color:#111;color:#fff;font-weight:600} #plan .now b{color:#fff}
-#plan .pend,#plan .pend b{color:#111} #plan .pend{background:#ccc;border-color:#ccc;font-weight:600}
+/* v19.2: the 12 rounds as one circuit: up the left, across the two 5.0s, down the right, with arrows */
+#plan{position:relative;height:342px;min-width:0;min-height:0;margin:var(--g) 0 0;font-variant-numeric:tabular-nums}
+#plan svg{display:block;position:absolute;left:0;top:0}
+#plan .p{cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#plan .p path{fill:#fff;stroke:#d4d4d4;stroke-width:1} #plan .p text{fill:#111;font-family:inherit;text-anchor:middle} #plan .p text.s{fill:#777}
+#plan .p:active path{fill:#ddd}
+#plan .done path{stroke:#ececec} #plan .done text,#plan .done text.s{fill:#bbb}
+#plan .now path{fill:#111;stroke:#111} #plan .now text{fill:#fff} #plan .now text.s{fill:#ddd}
+#plan .pend path{fill:#ccc;stroke:#ccc} #plan .pend text,#plan .pend text.s{fill:#111}
 .btns button{height:55px;padding-top:0!important;padding-bottom:0!important}
 #log{margin-top:0;font-family:Menlo,monospace;font-size:11px;color:#888;background:#f7f7f7;border-radius:8px;padding:8px;white-space:pre-wrap;max-height:160px;overflow:auto}
 :root{--pt:15.5px;--g:19.9px;--g1:12.75px}
+/* ===== iPhone Duo only (class set by duoLayout below). Other screens keep the normal layout ===== */
+html.duo-out #log,html.duo-in #log{margin-top:8px}
+/* folded: outer screen */
+html.duo-out body{padding:14px 16px 8px;max-width:none}
+html.duo-out h1{font-size:clamp(34px,10.4vw,46px)}
+html.duo-out .sub{margin:10px 0 14px}
+html.duo-out .btns{margin-top:14px!important}
+html.duo-out .status{margin:22px 0 8px}
+/* unfolded, book style: two equal pages with a 40pt clear strip on the fold. One row: up on the left page, down on the right */
+html.duo-in body{max-width:none;display:grid;grid-template-columns:minmax(0,var(--half)) minmax(0,var(--half));column-gap:40px;
+ grid-template-areas:"h s" "t t" "c b" "st st" "lg lg";grid-template-rows:auto calc(100vh - 128px) auto auto auto;padding:14px 10px 6px calc(var(--fold) - 20px - var(--half));align-content:start}
+html.duo-in h1{grid-area:h;font-size:40px;align-self:center}
+html.duo-in .sub{grid-area:s;margin:0;align-self:center}
+html.duo-in .grid{grid-area:c;align-self:end} html.duo-in .card{padding:6px 12px}
+html.duo-in .btns{grid-area:b;margin:0!important;align-self:end}
+html.duo-in .btns button{height:64px;font-size:19px!important}
+html.duo-in .status{grid-area:st;margin:28px 0 0;text-align:right}
+html.duo-in #log{grid-area:lg}
+:root{--pt:15.5px;--g:19.9px;--g1:12.75px}
+html.duo-out #plan{height:max(170px,calc(100vh - 275px));margin:14px 0 0}
+html.duo-in #plan{grid-area:t;height:auto;align-self:stretch;margin:12px 0}
 </style>
 </head>
 <body>
-<h1><svg class="logo" viewBox="40 44 362 212" aria-hidden="true"><path fill="#111" d="M46 230L113 192L150 253L60 253Z M127 158L195 120L276 253L185 253Z M206 88L274 48L398 253L306 253Z"/></svg>Adidas T-24C <span class="ver">(v19.1)</span></h1>
+<h1><svg class="logo" viewBox="40 44 362 212" aria-hidden="true"><path fill="#111" d="M46 230L113 192L150 253L60 253Z M127 158L195 120L276 253L185 253Z M206 88L274 48L398 253L306 253Z"/></svg>Adidas T-24C <span class="ver">(v19.2)</span></h1>
 <div class="sub"><span>Incline Walk · Level 12 ·</span><span class="seg" id="seg"><button data-m="30" class="on">30</button><button data-m="20">20</button><button data-m="15">15</button></span><span>Mins</span></div>
 <div class="grid">
  <div class="card"><div class="lbl">Elapsed</div><div class="val" id="elapsed">0:00</div></div>
@@ -96,9 +114,32 @@ let cp, cpWaiter=null, timer=null, startT, idx=-1, lastRaw=0, aborted=false, las
 let old=JSON.parse(localStorage.getItem('t24c_cal')||'null');
 let dataUnit = parseFloat(localStorage.getItem('t24c_dataUnit'))||(old&&old.data ? (Math.abs(old.data-0.1)<Math.abs(old.data-0.01)?0.1:0.01) : null); // km/h per data unit
 
-const ORDER=[5,6,4,7,3,8,2,9,1,10,0,11]; // screen order, row by row: left = going up, right = coming down
-const arrow=i=>i<5?'up':i>6?'down':i===6?'right':'';
-function drawPlan(){ $('plan').innerHTML=ORDER.map(i=>`<div class="p${i===idx?' now':i<idx?' done':''}${i===pendingRow?' pend':''}" data-i="${i}" data-arrow="${arrow(i)}"><b>${SPEEDS[i].toFixed(1)}</b><span>#${i+1} · ${fmt(startOf(i))}</span></div>`).join(''); }
+// v19.2: draw the rounds as a loop. Each segment keeps class "p" and data-i, so the tap and confirm logic below is unchanged.
+function drawPlan(){
+ const P=$('plan'), duoIn=document.documentElement.classList.contains('duo-in'), duoOut=document.documentElement.classList.contains('duo-out');
+ const box=P.getBoundingClientRect(), w=box.width||361, h=box.height||342;
+ const band=duoOut?84:100, x0=band/2, x1=w-band/2, y0=band/2, y1=h-band/2, r=Math.max(1,Math.min((x1-x0)/2,(y1-y0)/2,duoIn?150:96)), cx=w/2;
+ // centre line, from bottom middle, up the left, across the top, down the right
+ const pts=[]; const line=(ax,ay,bx,by)=>{const n=Math.ceil(Math.hypot(bx-ax,by-ay)*2);for(let k=0;k<n;k++)pts.push([ax+(bx-ax)*k/n,ay+(by-ay)*k/n]);};
+ const arc=(ox,oy,a0,a1)=>{const n=Math.ceil(r*Math.abs(a1-a0)*2);for(let k=0;k<n;k++){const a=a0+(a1-a0)*k/n;pts.push([ox+r*Math.cos(a),oy+r*Math.sin(a)]);}};
+ const H=Math.PI/2;
+ line(cx,y1,x0+r,y1); arc(x0+r,y1-r,H,2*H); line(x0,y1-r,x0,y0+r); arc(x0+r,y0+r,2*H,3*H); line(x0+r,y0,x1-r,y0); arc(x1-r,y0+r,3*H,4*H); line(x1,y0+r,x1,y1-r); arc(x1-r,y1-r,0,H); line(x1-r,y1,cx,y1);
+ const L=[0]; for(let k=1;k<=pts.length;k++){const a=pts[k-1],b=pts[k%pts.length];L.push(L[k-1]+Math.hypot(b[0]-a[0],b[1]-a[1]));}
+ const T=L[pts.length];
+ const at=s=>{s=((s%T)+T)%T;let lo=0,hi=pts.length;while(hi-lo>1){const m=(lo+hi)>>1;L[m]<=s?lo=m:hi=m;}const a=pts[lo],b=pts[(lo+1)%pts.length],d=L[lo+1]-L[lo]||1,f=(s-L[lo])/d,dx=(b[0]-a[0])/d,dy=(b[1]-a[1])/d;return [a[0]+dx*d*f,a[1]+dy*d*f,dx,dy];};
+ const gapAt=k=>duoIn&&(k===0||k===6||k===12)?40:10; // unfolded Duo: keep the fold clear
+ const seg=i=>{const a=i*T/12+gapAt(i)/2,b=(i+1)*T/12-gapAt(i+1)/2,o=[],n=[];for(let k=0;k<=60;k++){const [x,y,dx,dy]=at(a+(b-a)*k/60);o.push((x+dy*(band/2-.5)).toFixed(1)+' '+(y-dx*(band/2-.5)).toFixed(1));n.unshift((x-dy*(band/2-.5)).toFixed(1)+' '+(y+dx*(band/2-.5)).toFixed(1));}return 'M'+o.join('L')+'L'+n.join('L')+'Z';};
+ let out=`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">`;
+ for(let i=0;i<12;i++){const [x,y]=at((i+.5)*T/12);
+  out+=`<g class="p${i===idx?' now':i<idx?' done':''}${i===pendingRow?' pend':''}" data-i="${i}"><path d="${seg(i)}"/><text x="${x}" y="${y+1}" font-size="${duoOut?20:23}" font-weight="700">${SPEEDS[i].toFixed(1)}</text><text class="s" x="${x}" y="${y+16}" font-size="11">${fmt(startOf(i))}</text></g>`;}
+ // direction arrows, not tappable
+ for(const k of duoIn?[3,9]:[3,6,9]){const [x,y,dx,dy]=at(k*T/12);out+=`<path d="M-3 3L0 0L3 3" transform="translate(${x} ${y}) rotate(${Math.atan2(dy,dx)*180/Math.PI+90}) translate(0 -1.5)" fill="none" stroke="#999" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>`;}
+ // round count in the middle (split either side of the fold on the open Duo)
+ const n=idx<0?'–':idx+1, cy=h/2;
+ if(duoIn) out+=`<g font-size="30" font-weight="700" fill="#111"><text x="${cx-24}" y="${cy+10}" text-anchor="end">${n}</text><text x="${cx+24}" y="${cy+10}">12</text></g><g font-size="12" fill="#777"><text x="${cx-24}" y="${cy-24}" text-anchor="end">ROUND</text><text x="${cx+24}" y="${cy-24}">OF</text></g>`;
+ else out+=`<g text-anchor="middle"><text x="${cx}" y="${cy-2}" font-size="22" font-weight="700" fill="#111">${idx<0?12:n+' / 12'}</text><text x="${cx}" y="${cy+17}" font-size="12" fill="#777">${idx<0?'ROUNDS':'ROUND'}</text></g>`;
+ P.innerHTML=out+'</svg>';
+}
 drawPlan();
 function beep(f=880,ms=150){try{const a=beep.ctx||(beep.ctx=new (window.AudioContext||window.webkitAudioContext)());const o=a.createOscillator(),g=a.createGain();o.frequency.value=f;o.connect(g);g.connect(a.destination);g.gain.value=.2;o.start();o.stop(a.currentTime+ms/1000)}catch(e){}}
 
@@ -122,7 +163,7 @@ function setBtn(){ const b=$('btnStart');
  if(stopping){ b.textContent='STOPPING…'; b.disabled=true; return; }
  b.textContent={idle:'START',starting:'STARTING…',running:'PAUSE',paused:'RESUME'}[state];
  if(state!=='running' && pendingRow>=0){ pendingRow=-1; clearTimeout(pendingT); drawPlan(); }
- const conf=state==='running'&&pendingRow>=0; if(conf) b.textContent='START #'+(pendingRow+1); b.classList.toggle('confirm',conf);
+ const conf=state==='running'&&pendingRow>=0; if(conf) b.textContent='START '+SPEEDS[pendingRow].toFixed(1)+' · '+fmt(startOf(pendingRow)); b.classList.toggle('confirm',conf);
  b.disabled=!cp||state==='starting'; b.classList.toggle('paused',state==='paused'); const sg=$('seg'); if(sg) sg.classList.toggle('locked',state!=='idle'); }
 const elapsedS=()=>(accMs+(state==='running'?Date.now()-runStart:0))/1000;
 async function stopBelt(why){
@@ -364,6 +405,26 @@ document.addEventListener('visibilitychange',()=>{
 try{ if(navigator.bluetooth && typeof navigator.bluetooth.setScreenDimEnabled==='function'){ navigator.bluetooth.setScreenDimEnabled(false); log('Bluefy: screen sleep off'); } }catch(e){}
 document.addEventListener('pointerdown',()=>{ if(!wakeLock) keepAwake(); });
 keepAwake();
+
+// Which layout: folded (outer screen), unfolded (inner screen), or the normal phone / Mac layout
+function duoLayout(){
+  const s=Math.min(screen.width,screen.height), l=Math.max(screen.width,screen.height), w=document.documentElement.clientWidth, h=document.documentElement.clientHeight;
+  const touch=matchMedia('(pointer:coarse)').matches;
+  // Duo screens are short and nearly square-ish (466x678 folded, about 669x951 open). Phones are taller, iPads bigger.
+  const isDuo=touch && s>=440 && s<=700 && l<=960 && l/s<1.6;
+  const inner=isDuo && w>=640 && h>=450;
+  const outer=isDuo && !inner && w<640 && h>=450;
+  // Fold = middle of the open screen. Below 900pt wide the system keeps an 84pt status strip on the right of the page.
+  // Widths are written in vw so nothing is left over from the other pose when the phone folds or unfolds.
+  const strip=w<900?84:0;
+  document.documentElement.style.setProperty('--fold','calc(50vw + '+(strip/2)+'px)');
+  document.documentElement.style.setProperty('--half','calc(50vw - '+(strip/2+30)+'px)');
+  document.documentElement.classList.toggle('duo-in',inner);
+  document.documentElement.classList.toggle('duo-out',outer);
+  document.querySelector('h1 .ver').textContent=(inner||outer)?'(v19.2 Duo)':'(v19.2)';
+  drawPlan(); // the loop is drawn to fit the space, so redraw on every size change
+}
+addEventListener('resize',duoLayout); duoLayout();
 </script>
 </body>
 </html>
