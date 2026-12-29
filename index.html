@@ -87,11 +87,18 @@ html.duo-in .lbl{line-height:1.2} html.duo-in .val{font-size:29px;line-height:1.
 html.duo-in .btns button{height:62px}
 html.duo-in #plan{margin:20px 22px 14px}
 html.duo-in body{grid-template-rows:auto calc(100vh - 134px) auto auto auto}
+/* top row: same size for both words, bigger 12, dot midway, narrower toggle */
+html.duo-out .sub .dot,html.duo-in .sub .dot{margin-left:-2.4px}
+html:not(.duo-out):not(.duo-in) .sub{font-size:15px;gap:0;align-items:baseline}
+html:not(.duo-out):not(.duo-in) .sub .lv{font-size:24.5px;line-height:1;margin-left:4px}
+html:not(.duo-out):not(.duo-in) .sub .dot{flex:1;min-width:14px;text-align:center}
+html:not(.duo-out):not(.duo-in) .seg{flex:0 0 162px;margin:0 6px 0 0}
+html:not(.duo-out):not(.duo-in) .seg button{font-size:15px;padding:0}
 </style>
 </head>
 <body>
 <h1><svg class="logo" viewBox="40 44 362 212" aria-hidden="true"><path fill="#111" d="M46 230L113 192L150 253L60 253Z M127 158L195 120L276 253L185 253Z M206 88L274 48L398 253L306 253Z"/></svg>Adidas T-24C <span class="ver">(v19.3)</span></h1>
-<div class="sub"><span>Incline Level <b class="lv">12</b> ·</span><span class="seg" id="seg"><button data-m="30" class="on">30</button><button data-m="24">24</button><button data-m="18">18</button></span><span>Mins</span></div>
+<div class="sub"><span>Incline Level <b class="lv">12</b></span><span class="dot">·</span><span class="seg" id="seg"><button data-m="30" class="on">30</button><button data-m="24">24</button><button data-m="18">18</button></span><span>Mins</span></div>
 <div class="grid">
  <div class="card"><div class="lbl">Elapsed</div><div class="val" id="elapsed">0:00</div></div>
  <div class="card"><div class="lbl">Next</div><div class="val" id="next">–</div></div>
